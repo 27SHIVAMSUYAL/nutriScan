@@ -1,18 +1,48 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Camera, History, Package } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Camera, History, Package, Search } from "lucide-react";
 import type { ScanHistory } from "@shared/schema";
 import { formatDistanceToNow } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Home() {
   const [, setLocation] = useLocation();
+  const [manualBarcode, setManualBarcode] = useState("");
+  const { toast } = useToast();
 
   const { data: history, isLoading } = useQuery<ScanHistory[]>({
     queryKey: ["/api/history"],
   });
+
+  const handleManualSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const barcode = manualBarcode.trim();
+    
+    if (!barcode) {
+      toast({
+        title: "Please enter a barcode",
+        description: "Enter a valid barcode number to search",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!/^\d+$/.test(barcode)) {
+      toast({
+        title: "Invalid barcode",
+        description: "Barcode must contain only numbers",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLocation(`/product/${barcode}`);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -35,6 +65,38 @@ export default function Home() {
           <Camera className="h-6 w-6" />
           Scan Product
         </Button>
+
+        <div className="relative">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t border-border" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-background px-2 text-muted-foreground">
+              Or enter barcode manually
+            </span>
+          </div>
+        </div>
+
+        <form onSubmit={handleManualSearch} className="flex gap-2">
+          <Input
+            type="text"
+            placeholder="Enter barcode number"
+            value={manualBarcode}
+            onChange={(e) => setManualBarcode(e.target.value)}
+            className="flex-1 h-12 text-base"
+            data-testid="input-manual-barcode"
+          />
+          <Button
+            type="submit"
+            size="lg"
+            variant="outline"
+            className="h-12 px-6 gap-2"
+            data-testid="button-search-barcode"
+          >
+            <Search className="h-5 w-5" />
+            Search
+          </Button>
+        </form>
 
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-foreground">
