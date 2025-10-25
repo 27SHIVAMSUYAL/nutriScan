@@ -22,7 +22,11 @@ export class MemStorage implements IStorage {
   async addToHistory(insertScan: InsertScanHistory): Promise<ScanHistory> {
     const id = randomUUID();
     const scan: ScanHistory = {
-      ...insertScan,
+      barcode: insertScan.barcode,
+      productName: insertScan.productName,
+      brand: insertScan.brand ?? null,
+      imageUrl: insertScan.imageUrl ?? null,
+      calories: insertScan.calories ?? null,
       id,
       scannedAt: new Date(),
     };
